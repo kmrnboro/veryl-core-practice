@@ -1,0 +1,26 @@
+import eei::*;
+
+package corectrl {
+    // 命令形式を表す列挙型
+    enum InstType: logic<6> {
+        X = 6'b000000, // 不明な命令
+        R = 6'b000001, // R型命令
+        I = 6'b000010, // I型命令
+        S = 6'b000100, // S型命令
+        B = 6'b001000, // B型命令
+        U = 6'b010000, // U型命令
+        J = 6'b100000, // J型命令
+    }
+
+    // 制御に使うフラグ用の構造体
+    struct InstCtrl {
+        itype   : InstType   ,
+        rwb_en  : logic      , // レジスタ書き込み有無
+        is_lui  : logic      , // LUI命令か
+        is_aluop: logic      , // ALU演算命令か
+        is_jump : logic      , // ジャンプ命令か
+        is_load : logic      , // ロード命令か
+        funct3  : logic   <3>, // funct3フィールド
+        funct7  : logic   <7>, // funct7フィールド
+    }
+}

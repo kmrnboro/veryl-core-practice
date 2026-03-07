@@ -7,14 +7,37 @@ module top #(
     clk: input clock,
     rst: input reset,
 ) {
-    inst membus: membus_if::<MEM_DATA_WIDTH, MEM_ADDR_WIDTH>;
+    inst membus     : membus_if::<MEM_DATA_WIDTH, MEM_ADDR_WIDTH>;
+    inst membus_core: membus_if::<ILEN, XLEN>;
 
     inst mem: memory::<MEM_DATA_WIDTH, MEM_ADDR_WIDTH> #(
         FILEPATH_IS_ENV: MEMORY_FILEPATH_IS_ENV,
         FILEPATH       : MEMORY_FILEPATH       ,
     ) (
-        clk     ,
-        rst     ,
-        membus  ,
+        clk   : clk   ,
+        rst   : rst   ,
+        membus: membus,
     );
+
+    inst c: core (
+        clk   : clk        ,
+        rst   : rst        ,
+        membus: membus_core,
+    );
+
+    always_comb {
+        membus.valid       = membus_core.valid;
+        membus_core.ready  = membus.ready;
+        membus.addr        = addr_to_memaddr(membus_core.addr);
+        membus.wen         = membus_core.wen;
+        membus.wdata       = membus_core.wdata;
+        membus_core.rvalid = membus.rvalid;
+        membus_core.rdata  = membus.rdata;
+    }
+
+    function addr_to_memaddr (
+        addr: input logic<XLEN>,
+    ) -> logic<MEM_ADDR_WIDTH> {
+        return addr[$clog2(MEM_DATA_WIDTH / 8)+:MEM_ADDR_WIDTH];
+    }
 }
